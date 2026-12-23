@@ -1,0 +1,28 @@
+build/
+out/
+.xmake/
+
+# include is mirrored from src by the build
+include/
+
+# Valve's SDK never goes in this repo, the build keeps its copy in ~/.toast/steamworks
+/steamworks_sdk*.zip
+/steamworks_sdk*/
+steam_appid.txt
+steam_api*.dll
+libsteam_api.*
+
+.vs/
+.vscode/
+.idea/
+.cache/
+compile_commands.json
+*.user
+
+editor/obj/
+editor/bin/
+
+tests/project/.toast/
+tests/project/saveData/
+tests/project/build/
+tests/project/bin/

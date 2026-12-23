@@ -1,0 +1,17 @@
+name = "Steamworks"
+author = "nullptr Studios"
+id = "com.nullptr.toast.steamworks"
+namespace = "steam"
+version = [1, 0, 0]
+
+dependencies = []
+
+[Metadata]
+color = "Blue"
+icon = "cloud"
+description = "Steamworks SDK integration for Toast Engine"
+
+[Config]
+# before any renderer, the overlay hooks the window as it is created
+order = 120
+after_dependencies = false

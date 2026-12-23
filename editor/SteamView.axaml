@@ -1,0 +1,224 @@
+<!--
+ * @file SteamView.axaml
+ * @author Xein
+ * @date 23 Dec 2026
+-->
+
+<t:ToolView xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+            xmlns:local="using:editor.Steam"
+            xmlns:elements="using:editor.Components.Elements"
+            xmlns:lucide="using:Lucide.Avalonia"
+            xmlns:t="using:editor.Tools"
+            mc:Ignorable="d"
+            d:DesignWidth="400"
+            d:DesignHeight="700"
+            x:Class="editor.Steam.SteamView"
+            x:DataType="local:SteamViewModel">
+
+	<Design.DataContext>
+		<local:SteamViewModel UseSample="True" />
+	</Design.DataContext>
+
+	<t:ToolView.Styles>
+		<Style Selector="TextBlock.name">
+			<Setter Property="FontSize" Value="14" />
+			<Setter Property="FontWeight" Value="Bold" />
+			<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+		</Style>
+
+		<!-- achievement rows -->
+		<Style Selector="Border.achievement">
+			<Setter Property="CornerRadius" Value="6" />
+			<Setter Property="Padding" Value="6" />
+			<Setter Property="Background" Value="Transparent" />
+		</Style>
+		<Style Selector="Border.achievement:pointerover">
+			<Setter Property="Background" Value="{StaticResource Bg4}" />
+		</Style>
+		<Style Selector="Border.art">
+			<Setter Property="Width" Value="44" />
+			<Setter Property="Height" Value="44" />
+			<Setter Property="CornerRadius" Value="6" />
+			<Setter Property="ClipToBounds" Value="True" />
+			<Setter Property="Background" Value="{StaticResource Bg1}" />
+		</Style>
+		<!-- a button is one shade above what it sits on, two while hovered -->
+		<Style Selector="Button">
+			<Setter Property="CornerRadius" Value="6" />
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="Background" Value="{StaticResource Bg3}" />
+		</Style>
+		<Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{StaticResource Bg4}" />
+		</Style>
+		<Style Selector="Border.achievement Button">
+			<Setter Property="Background" Value="{StaticResource Bg4}" />
+		</Style>
+		<Style Selector="Border.achievement:pointerover Button">
+			<Setter Property="Background" Value="{StaticResource Bg5}" />
+		</Style>
+		<Style Selector="Border.achievement Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{StaticResource Bg5}" />
+		</Style>
+	</t:ToolView.Styles>
+
+	<Panel>
+		<!-- nothing to show yet -->
+		<StackPanel Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !Connected}">
+			<lucide:LucideIcon Kind="CloudOff" Size="40" StrokeWidth="1.5" HorizontalAlignment="Center"
+			                   Foreground="{StaticResource TextMuted}" />
+			<TextBlock Classes="muted" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Text="{Binding EmptyTitle}" />
+			<TextBlock Classes="muted" FontSize="13" FontStyle="Italic" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+			           Text="{Binding EmptyHint}" />
+			<Button Classes="compact-control" Margin="0,8,0,0" HorizontalAlignment="Center" Command="{Binding ConnectCommand}"
+			        IsVisible="{Binding CanConnect}">
+				<StackPanel Orientation="Horizontal" Spacing="6">
+					<lucide:LucideIcon Kind="Plug" Size="14" StrokeWidth="2.5" />
+					<TextBlock Text="Connect now" />
+				</StackPanel>
+			</Button>
+		</StackPanel>
+
+		<DockPanel VerticalSpacing="6" IsVisible="{Binding Connected}">
+			<!-- who is connected -->
+			<StackPanel DockPanel.Dock="Top" Spacing="6">
+				<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+					<Border Classes="art" Width="36" Height="36">
+						<Image Source="{Binding Avatar}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+					</Border>
+					<StackPanel Grid.Column="1" VerticalAlignment="Center">
+						<TextBlock Classes="name" Text="{Binding User}" />
+						<StackPanel Orientation="Horizontal" Spacing="6">
+							<TextBlock Classes="good" Text="Connected" />
+							<TextBlock Classes="muted" Text="{Binding App}" />
+						</StackPanel>
+					</StackPanel>
+					<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+						<Button Classes="compact-control compact-icon" Command="{Binding DisconnectCommand}" IsVisible="{Binding CanDisconnect}"
+						        ToolTip.Tip="Disconnect from Steam">
+							<lucide:LucideIcon Kind="Unplug" Size="14" StrokeWidth="2.5" />
+						</Button>
+						<Button Classes="compact-control compact-icon" Command="{Binding ResetCommand}"
+						        ToolTip.Tip="Reset every stat and lock every achievement">
+							<lucide:LucideIcon Kind="RotateCcw" Size="14" StrokeWidth="2.5" />
+						</Button>
+					</StackPanel>
+				</Grid>
+				<ContentControl Content="{Binding Progress}" IsVisible="{Binding HasAchievements}" />
+			</StackPanel>
+
+			<t:ToolTabs SelectedIndex="{Binding SelectedTab}">
+				<!-- achievements -->
+				<TabItem Header="Achievements">
+					<t:Page Spacing="2">
+						<TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !HasAchievements}"
+						           Text="No achievements" />
+						<ItemsControl ItemsSource="{Binding Achievements}">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate DataType="local:AchievementRow">
+									<Border Classes="achievement" ToolTip.Tip="{Binding Id}">
+										<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+											<Border Classes="art">
+												<Panel>
+													<lucide:LucideIcon Kind="Trophy" Size="20" StrokeWidth="2" Foreground="{StaticResource TextMuted}"
+													                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+													<Image Source="{Binding Art}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+												</Panel>
+											</Border>
+											<StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+												<Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+													<TextBlock FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+													<TextBlock Grid.Column="1" Classes="muted" Classes.good="{Binding Unlocked}" Text="{Binding State}" />
+												</Grid>
+												<TextBlock Classes="muted" TextTrimming="CharacterEllipsis" Text="{Binding Description}" />
+												<ContentControl Content="{Binding Players}"
+												                IsVisible="{Binding Players, Converter={x:Static ObjectConverters.IsNotNull}}" />
+											</StackPanel>
+											<Button Grid.Column="2" Classes="compact-control compact-icon" VerticalAlignment="Center"
+											        Command="{Binding ToggleCommand}" ToolTip.Tip="{Binding Action}">
+												<Panel>
+													<lucide:LucideIcon Kind="LockOpen" Size="14" StrokeWidth="2.5" IsVisible="{Binding !Unlocked}" />
+													<lucide:LucideIcon Kind="Lock" Size="14" StrokeWidth="2.5" IsVisible="{Binding Unlocked}" />
+												</Panel>
+											</Button>
+										</Grid>
+									</Border>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+					</t:Page>
+				</TabItem>
+
+				<!-- stats -->
+				<TabItem Header="Stats">
+					<t:Page Spacing="4">
+						<TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding NoStats}"
+						           Text="No stats used yet" />
+						<ItemsControl ItemsSource="{Binding Stats}">
+							<ItemsControl.ItemsPanel>
+								<ItemsPanelTemplate>
+									<StackPanel Spacing="4" />
+								</ItemsPanelTemplate>
+							</ItemsControl.ItemsPanel>
+							<ItemsControl.ItemTemplate>
+								<DataTemplate DataType="local:StatRow">
+									<StackPanel Spacing="2">
+										<elements:LabelValueRow>
+											<TextBlock Classes="muted" FontSize="13" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+											<Panel>
+												<elements:DragIntBox Classes="compact-field" IsVisible="{Binding Whole}" Value="{Binding Integer}" />
+												<elements:DragFloatBox Classes="compact-field" IsVisible="{Binding !Whole}" Value="{Binding Real}" />
+											</Panel>
+										</elements:LabelValueRow>
+										<TextBlock Classes="bad" TextWrapping="Wrap" IsVisible="{Binding Refused}"
+										           Text="Steam refused the value" />
+									</StackPanel>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+						<elements:LabelValueRow>
+							<TextBlock Classes="muted" FontSize="13" Text="Add Stat" />
+							<elements:StringBox Classes="compact-field" Wrap="False" Value="{Binding NewStat}" />
+						</elements:LabelValueRow>
+						<TextBlock Classes="bad" TextWrapping="Wrap" Text="{Binding StatProblem}"
+						           IsVisible="{Binding StatProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+					</t:Page>
+				</TabItem>
+
+				<!-- lobby and presence -->
+				<TabItem Header="Lobby">
+					<t:Page>
+						<TextBlock Classes="muted" Text="Not in a lobby" IsVisible="{Binding !InLobby}" />
+						<StackPanel Spacing="6" IsVisible="{Binding InLobby}">
+							<t:Rows ItemsSource="{Binding Lobby}" />
+							<t:Table ItemsSource="{Binding Members}">
+								<t:Column Header="Member" Text="{Binding Name}" Tip="{Binding Id}" />
+								<t:Column Header="Role" Width="70" Text="{Binding Role}" Level="{Binding Shade}" />
+							</t:Table>
+						</StackPanel>
+						<t:Heading Text="Rich presence" />
+						<TextBlock Classes="muted" Text="No presence set" IsVisible="{Binding NoPresence}" />
+						<t:Rows ItemsSource="{Binding Presence}" />
+					</t:Page>
+				</TabItem>
+
+				<!-- cloud -->
+				<TabItem Header="Cloud">
+					<t:Page>
+						<ContentControl Content="{Binding CloudState}" />
+						<ContentControl Content="{Binding CloudUse}" />
+						<TextBlock Classes="muted" Text="No files yet" IsVisible="{Binding !HasFiles}" />
+						<t:Table ItemsSource="{Binding Files}" IsVisible="{Binding HasFiles}">
+							<t:Column Header="File" Text="{Binding Name}" />
+							<t:Column Header="Size" Width="70" Text="{Binding Size}" />
+							<t:Column Header="Changed" Width="90" Text="{Binding Changed}" />
+						</t:Table>
+					</t:Page>
+				</TabItem>
+			</t:ToolTabs>
+		</DockPanel>
+	</Panel>
+</t:ToolView>

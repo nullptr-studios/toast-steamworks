@@ -1,0 +1,55 @@
+<!--
+ * @file SteamPanel.axaml
+ * @author Xein
+ * @date 23 Dec 2026
+-->
+
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:elements="using:editor.Components.Elements"
+             xmlns:lucide="using:Lucide.Avalonia"
+             x:Class="editor.Steam.SteamPanel">
+
+	<Border Classes="card" Margin="0,0,0,2" Padding="4">
+		<StackPanel>
+			<ToggleButton x:Name="Header" Classes="hdr compact-control" IsChecked="True">
+				<StackPanel Orientation="Horizontal" Spacing="4">
+					<Border Width="3" Height="14" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource Blue}" />
+					<TextBlock Classes="group compact-text" Text="Steamworks SDK" />
+				</StackPanel>
+			</ToggleButton>
+
+			<elements:AnimatedReveal IsExpanded="{Binding #Header.IsChecked}">
+				<StackPanel Margin="10,4,0,4" Spacing="3">
+					<Grid ColumnDefinitions="230,*" ColumnSpacing="6" MinHeight="26">
+						<TextBlock Classes="lbl compact-text" Text="Version" />
+						<TextBlock x:Name="Sdk" Grid.Column="1" Classes="compact-text" VerticalAlignment="Center" TextWrapping="Wrap" />
+					</Grid>
+					<Grid x:Name="ConnectionRow" ColumnDefinitions="230,*" ColumnSpacing="6" MinHeight="26">
+						<TextBlock Classes="lbl compact-text" Text="Connection" />
+						<TextBlock x:Name="Connection" Grid.Column="1" Classes="compact-text" VerticalAlignment="Center" TextWrapping="Wrap" />
+					</Grid>
+					<Grid ColumnDefinitions="230,*" ColumnSpacing="6">
+						<StackPanel Grid.Column="1" Spacing="4">
+							<WrapPanel ItemSpacing="4" LineSpacing="4">
+								<Button x:Name="ChooseSdk" Classes="btn compact-control">
+									<StackPanel Orientation="Horizontal" Spacing="6">
+										<lucide:LucideIcon Kind="PackageOpen" Size="14" StrokeWidth="2.5" />
+										<TextBlock x:Name="ChooseText" Text="Choose SDK zip" />
+									</StackPanel>
+								</Button>
+								<Button x:Name="Download" Classes="btn compact-control">
+									<StackPanel Orientation="Horizontal" Spacing="6">
+										<lucide:LucideIcon Kind="ExternalLink" Size="14" StrokeWidth="2.5" />
+										<TextBlock Text="Download from Valve" />
+									</StackPanel>
+								</Button>
+							</WrapPanel>
+							<TextBlock x:Name="Problem" Classes="compact-text" Foreground="{StaticResource Red}" TextWrapping="Wrap" IsVisible="False" />
+						</StackPanel>
+					</Grid>
+				</StackPanel>
+			</elements:AnimatedReveal>
+		</StackPanel>
+	</Border>
+</UserControl>
